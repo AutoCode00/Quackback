@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-preview/
+cache/
+private/
+.wrangler/
+.dev.vars
+.env*

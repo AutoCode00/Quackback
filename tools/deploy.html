@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Deploy BugDiary</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0 auto;max-width:640px;padding:40px 20px;background:#f1f3f1;color:#101816;font:17px/1.5 system-ui,sans-serif}h1{letter-spacing:-.03em}label{display:block;margin:18px 0 6px}select{width:100%;box-sizing:border-box;font:16px ui-monospace,monospace;padding:12px;border:1px solid #c4ccc8;border-radius:10px;background:#fff;color:inherit}button{margin-top:22px;font:600 17px system-ui;padding:14px 24px;border:0;border-radius:99px;background:#ffd21f;color:#101816;cursor:pointer}button:disabled{opacity:.4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border-radius:12px;padding:16px}</style></head>
+<body><h1>Deploy BugDiary</h1><p>Runs only on your computer, through <code>npm run deploy</code>. Your wallet signs, this page never sees a key.</p>
+<label for="n">Network</label><select id="n"><option value="968">BOT Chain Testnet (968), try here first</option><option value="677">BOT Chain (677), the real one</option></select>
+<button id="b">Deploy with MetaMask</button><pre id="o" aria-live="polite">Nothing sent yet.</pre>
+<script type="module">
+import { BrowserProvider, ContractFactory } from 'ethers'; import art from '../cache/out/BugDiary.sol/BugDiary.json';
+const NET = { 968: ['BOT Chain Testnet', 'https://rpc.bohr.life', 'https://scan.bohr.life'], 677: ['BOT Chain', 'https://rpc.botchain.ai', 'https://scan.botchain.ai'] };
+const $ = (i) => document.getElementById(i), say = (t) => ($('o').textContent = t);
+$('b').onclick = async () => {
+  const id = +$('n').value, [name, rpc, scan] = NET[id];
+  if (!window.ethereum) return say('MetaMask is not in this browser.');
+  $('b').disabled = true;
+  try {
+    await ethereum.request({ method: 'eth_requestAccounts' }); const chainId = '0x' + id.toString(16);
+    try { await ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] }); } catch (e) { if (e.code === 4001) throw e; await ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId, chainName: name, rpcUrls: [rpc], blockExplorerUrls: [scan], nativeCurrency: { name: 'BOT', symbol: 'BOT', decimals: 18 } }] }); }
+    const p = new BrowserProvider(ethereum), me = await p.getSigner(); if (Number((await p.getNetwork()).chainId) !== id) throw new Error('The wallet is still on another network.');
+    say('Confirm in MetaMask. The contract has no owner: after this, nobody can change it, not even you.');
+    const c = await new ContractFactory(art.abi, art.bytecode.object, me).deploy(); say('Sent. Waiting for the block…'); await c.waitForDeployment(); const a = await c.getAddress(), r = await c.deploymentTransaction().wait();
+    say(`Done on ${name}.\n\nContract:      ${a}\nDeploy block:  ${r.blockNumber}\n\nVITE_CONTRACT=${a}\nVITE_CHAIN_ID=${id}\n\n${scan}/address/${a}`);
+  } catch (e) { say(e.code === 4001 || e.code === 'ACTION_REJECTED' ? 'You closed the wallet window. Nothing was sent.' : e.shortMessage || e.message); $('b').disabled = false; }
+};
+</script></body></html>

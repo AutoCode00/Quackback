@@ -1,0 +1,2 @@
+import { el } from '../lib/dom.js'; import { link } from '../lib/nav.js'; import { Morris } from '../lib/morris.js'; import { win } from '../lib/desk.js';
+export function mount(root) { root.append(el(`<div class="page lost"><div class="l-duck"></div>${win({ title: 'error 404', body: `<h1>nothing here.</h1><p>have you tried explaining to me where you wanted to go?</p>${link('', '<span>back to the desk</span>', 'pill yel')}` })}</div>`)); const m = new Morris(root.querySelector('.l-duck')); return () => m.destroy(); }

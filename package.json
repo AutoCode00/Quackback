@@ -1,0 +1,44 @@
+{
+  "name": "quackback",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "description": "A rubber duck that asks back. Explain your bug, solve it yourself, keep the lesson on BOT Chain.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:preview": "vite build --mode preview && node scripts/pack-preview.mjs",
+    "test": "npm run test:shared && npm run test:worker && npm run test:contract",
+    "test:shared": "node --test test/shared.test.mjs test/talks.test.mjs",
+    "test:worker": "node --test --test-force-exit test/worker.test.mjs",
+    "test:contract": "node scripts/forge.mjs test",
+    "test:e2e": "npm run contract && node test/e2e/run.mjs",
+    "test:ui": "npm run build:preview && node test/e2e/ui.mjs",
+    "talks": "node test/talks/live.mjs",
+    "contract": "node scripts/forge.mjs build",
+    "deploy": "npm run contract && vite --open /tools/deploy.html",
+    "morris": "node scripts/make-morris.mjs",
+    "worker": "npx wrangler deploy --config worker/wrangler.toml",
+    "safe": "node scripts/no-secrets.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/geist-mono": "^6.0.1",
+    "@rive-app/canvas": "^2.61.0",
+    "ethers": "^6.18.0",
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "@foundry-rs/anvil": "^1.7.1",
+    "@foundry-rs/forge": "^1.7.1",
+    "@sparticuz/chromium": "^158.0.1",
+    "esbuild": "^0.28.2",
+    "miniflare": "^5.20261217.1",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "solc": "^0.8.30",
+    "vite": "^8.4.6",
+    "@anthropic-ai/sdk": "^1.25.0"
+  }
+}
